@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('../../assets/css/glass.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../../src/styles/glass.css', import.meta.url), 'utf8');
 
 // 从 selector 之后的第一个 { 起取到配对的 }（token 值里没有花括号）。
 function blockAfter(selector, from = 0) {

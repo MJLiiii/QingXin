@@ -1,8 +1,15 @@
 import { pad3, pad4 } from './utils.js';
 
 var cache = new Map();
-// 数据路径相对站点根目录（本模块在 assets/js/ 下），与页面所在目录无关。
-var ROOT = new URL('../../', import.meta.url);
+// 数据路径相对站点根目录：浏览器里是页面（index.html，hash 路由，地址恒为站点根）的 baseURI——
+// 构建后本模块被打进 assets/ 下的带哈希文件，不能再按 import.meta.url 推算；Node 测试里没有 document，
+// 退回按本模块位置（src/lib/）求仓库根目录。只在函数里读浏览器全局。
+var ROOT = null;
+
+export function dataRoot() {
+  if (!ROOT) ROOT = globalThis.document ? new URL('./', globalThis.document.baseURI) : new URL(/* @vite-ignore */ '../../', import.meta.url);
+  return ROOT;
+}
 // 每个原文子文件的诗数：与 manifest.subChunkSize / tools/data/prep.mjs 的 SUBCHUNK_SIZE 一致
 //（这里不读 manifest，省一次请求）；tools/lib/ids.mjs 复用并由 tools/tests/ids.test.mjs 钉住。
 export var SUB_CHUNK = 100;
@@ -11,7 +18,7 @@ export var LIST_PAGE_SIZE = 25;
 
 export async function fetchJSON(path) {
   if (cache.has(path)) return cache.get(path);
-  var res = await fetch(new URL(path, ROOT));
+  var res = await fetch(new URL(path, dataRoot()));
   if (!res.ok) {
     var err = new Error(path + ' -> ' + res.status);
     err.status = res.status;

@@ -1,45 +1,38 @@
-/* 应用外壳的护栏：sw.js 预缓存清单必须与磁盘上的前端资源一一对应（AGENTS.md「Adding/renaming a
-   frontend module or shell means updating its SHELL list」），两个旧地址跳转页必须字节一致，
-   且跳转页的 '../?' 分支与根页去掉空查询的逻辑只能一起删（二者是同一套过渡机制的两半）。 */
+/* 应用外壳的护栏：sw.js 是构建模板（vite.config.ts 的 qingxin-static-site 插件把本次产物的外壳清单写进
+   SHELL、给 SHELL_CACHE 加清单哈希后缀），两个旧地址跳转页必须字节一致且会被复制进 dist/，
+   跳转页的 '../?' 分支与根页去掉空查询的逻辑只能一起删（二者是同一套过渡机制的两半）。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const CONFLICT_COPY = / \d/; // iCloud 冲突副本（如 pages 2.js）不算资源，见 .gitignore
-
-function walk(dir, ext, out = []) {
-  for (const name of readdirSync(dir).sort()) {
-    if (CONFLICT_COPY.test(name)) continue;
-    const fp = join(dir, name);
-    if (statSync(fp).isDirectory()) walk(fp, ext, out);
-    else if (name.endsWith(ext)) out.push('./' + relative(ROOT, fp).split('\\').join('/'));
-  }
-  return out;
-}
 
 const sw = read('sw.js');
-const shellSource = /const SHELL = \[([\s\S]*?)\];/.exec(sw);
-const SHELL = shellSource ? [...shellSource[1].matchAll(/'([^']+)'/g)].map((m) => m[1]) : null;
-const cacheName = /const CACHE_NAME = '([^']+)'/.exec(sw);
+const vite = read('vite.config.ts');
 
-test('sw.js precaches exactly the shell pages, the stylesheet and every assets/js module', () => {
-  assert.ok(SHELL, 'sw.js must declare `const SHELL = [ … ];`');
-  const expected = [
-    './', './index.html', './kyne/', './liquidglass/',
-    ...walk(join(ROOT, 'assets', 'css'), '.css'),
-    ...walk(join(ROOT, 'assets', 'js'), '.js'),
-  ];
-  assert.deepEqual([...SHELL].sort(), [...expected].sort());
-  assert.equal(new Set(SHELL).size, SHELL.length, 'SHELL has a duplicate entry');
+test('the sw.js template lists the shell pages the build plugin starts from', () => {
+  const shell = /const SHELL = \[([\s\S]*?)\];/.exec(sw);
+  assert.ok(shell, 'sw.js must declare `const SHELL = [ … ];` (the build replaces it)');
+  const list = [...shell[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(list, ['./', './index.html', './kyne/', './liquidglass/']);
+  // 插件写进 dist/sw.js 的清单以同样四项开头，后接带哈希的 JS/CSS。
+  assert.match(vite, /\['\.\/', '\.\/index\.html', '\.\/kyne\/', '\.\/liquidglass\/', \.\.\.\[\.\.\.shell\]\.sort\(\)\]/);
 });
 
-test('sw.js cache name follows the qingxin-v<n> scheme', () => {
-  assert.ok(cacheName, 'sw.js must declare `const CACHE_NAME = \'…\'`');
-  assert.match(cacheName[1], /^qingxin-v\d+$/);
+test('sw.js keeps one per-deploy shell cache and one versioned data cache', () => {
+  assert.match(sw, /const SHELL_CACHE = 'qingxin-shell';/);
+  assert.match(sw, /const DATA_CACHE = 'qingxin-data-v\d+';/);
+  // activate 只留这两个：旧部署的外壳与 qingxin-v1…v14 等旧版缓存一并删掉。
+  assert.match(sw, /k !== SHELL_CACHE && k !== DATA_CACHE/);
+});
+
+test('the build copies both redirect stubs and the data folder', () => {
+  assert.match(vite, /const STUBS = \['kyne\/index\.html', 'liquidglass\/index\.html'\]/);
+  assert.match(vite, /cpSync\(resolve\(ROOT, 'data'\), resolve\(outDir, 'data'\)/);
+  assert.match(vite, /base: '\.\/'/, 'relative base: the site lives under /QingXin/ on Pages');
 });
 
 test('the two legacy redirect stubs are byte-identical', () => {

@@ -1,5 +1,5 @@
 /* 生成 data/timezones.json —— 时区 → 代表城市坐标 {tzdata, zones: {时区名: [纬度, 经度]}}，
-   供夜读按本机时区的日出日落自动切换（assets/js/reader.js 按需加载，查到的坐标缓存在读者浏览器的 qingxin:place）。
+   供夜读按本机时区的日出日落自动切换（src/lib/reader.js 按需加载，查到的坐标缓存在读者浏览器的 qingxin:place）。
    数据来自 IANA tz 数据库：默认读系统的 /usr/share/zoneinfo（zone.tab、zone1970.tab、tzdata.zi），
    也可用 --zoneinfo 指向 IANA 源码目录（zone.tab、zone1970.tab、backward 等含 Link 的文件、version）。
    macOS 的 zoneinfo 没有链接数据，旧名（Asia/Calcutta 等）会查不到，本脚本会报错退出。

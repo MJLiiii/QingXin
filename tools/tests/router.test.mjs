@@ -2,7 +2,7 @@
    ?q= 进入键、首页键带本地日期、未知路由回首页。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseHash } from '../../assets/js/router.js';
+import { parseHash } from '../../src/lib/router.js';
 
 test('list and author routes normalize the page number in the key only', () => {
   const r = parseHash('#/list/3?q=春风');

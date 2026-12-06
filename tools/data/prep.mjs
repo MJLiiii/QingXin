@@ -50,7 +50,7 @@ if (args.includes('--include-song-shi')) {
 const PAGE_SIZE = 500;   // 索引分页
 const CHUNK_SIZE = 1000; // id 分块（id 仍为 t<块>-<0..999>，保持稳定，勿改）
 const SUBCHUNK_SIZE = 100; // 落盘子文件粒度：每块拆为 poems/<块>-<0..9>.json，按需只取 100 首
-                           // 前端 loadPoem 用 assets/js/data.js 的 SUB_CHUNK 反解，改此值须同步它（tools/tests/ids.test.mjs 钉住）
+                           // 前端 loadPoem 用 src/lib/data.js 的 SUB_CHUNK 反解，改此值须同步它（tools/tests/ids.test.mjs 钉住）
 
 if (!existsSync(SRC)) {
   console.error(`✗ 源目录不存在：${SRC}\n  请先：git clone --depth 1 https://github.com/chinese-poetry/chinese-poetry ${SRC}`);
@@ -284,7 +284,7 @@ for (const a of loadJSON(join(tangDir, 'authors.tang.json'))) {
 }
 
 // 作者按 256 桶打包为 authors/bucket-<000..255>.json（对象 {slug: 记录}），削减小文件数。
-// authorBucket 由 tools/lib/ids.mjs 从 assets/js/data.js 复用（前端 loadAuthor 用同一份），勿再抄一份。
+// authorBucket 由 tools/lib/ids.mjs 从 src/lib/data.js 复用（前端 loadAuthor 用同一份），勿再抄一份。
 
 const authorsIndex = [];
 const authorBucketsOut = new Map(); // bucket -> {slug: 记录}

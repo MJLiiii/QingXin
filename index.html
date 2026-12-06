@@ -6,10 +6,10 @@
   <title>情心 · 慢读古典</title>
   <meta name="description" content="情心 — 液态玻璃质感的古诗文赏读。今日一诗、诗集与诗人卡片，原文与注释、译文、赏析分栏对读。">
   <script>
-    // 首帧前应用阅读偏好（主题 / 字号 / 竖排），避免闪烁；键名与 assets/js/reader.js 一致。
+    // 首帧前应用阅读偏好（主题 / 字号 / 竖排），避免闪烁；键名与 src/lib/reader.js 一致。
     // 夜读：未到期的手动选择（theme，管到 themeUntil，即下一次日出或日落）优先；否则本机时区的代表城市
     // （qingxin:place，reader.js 查表后存下）已入夜即夜读，没有坐标时按钟点 18:00–6:00；白天不写，跟随系统。
-    // 规则与算式抄自 assets/js/daylight.js（themeFor / matchPlace / isNight），tools/tests/theme-script.test.mjs 逐点核对。
+    // 规则与算式抄自 src/lib/daylight.js（themeFor / matchPlace / isNight），tools/tests/theme-script.test.mjs 逐点核对。
     (function () {
       var root = document.documentElement;
       var prefs = {};
@@ -60,47 +60,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/glass.css">
 </head>
 <body>
 
-  <!-- 玻璃折射滤镜：0×0 绝对定位（Firefox 不应用 display:none SVG 里的滤镜），仅 .glass__effect 引用 -->
-  <svg class="glass-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="qx-glass" x="0%" y="0%" width="100%" height="100%" filterUnits="objectBoundingBox">
-      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.015" numOctaves="1" seed="5" result="turbulence"/>
-      <feGaussianBlur in="turbulence" stdDeviation="3" result="softMap"/>
-      <feDisplacementMap in="SourceGraphic" in2="softMap" scale="60" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>
-
-  <!-- 流光背景：三团柔光固定在视口，垫在所有内容下 -->
+  <!-- 流光背景：三团柔光固定在视口，垫在所有内容下（静止：玻璃组件会把它画进折射里） -->
   <div class="ambient" aria-hidden="true">
     <span class="ambient__blob ambient__blob--1"></span>
     <span class="ambient__blob ambient__blob--2"></span>
     <span class="ambient__blob ambient__blob--3"></span>
   </div>
 
-  <!-- ============ 页眉：三颗悬浮玻璃胶囊（品牌 / 导航 / 夜读）；玻璃层用 span 以便放进 a、button ============ -->
-  <header class="site-header">
-    <a class="capsule brand" href="#/home" data-nav="home" aria-label="情心 · 返回首页">
-      <span class="glass" aria-hidden="true"><span class="glass__effect"></span><span class="glass__tint"></span><span class="glass__shine"></span></span>
-      <span class="brand__name">情心</span>
-    </a>
-    <nav class="capsule site-nav" aria-label="主导航">
-      <span class="glass" aria-hidden="true"><span class="glass__effect"></span><span class="glass__tint"></span><span class="glass__shine"></span></span>
-      <a class="site-nav__link" href="#/home" data-nav="home">首页</a>
-      <a class="site-nav__link" href="#/list" data-nav="list">诗集</a>
-      <a class="site-nav__link" href="#/authors" data-nav="authors">诗人</a>
-      <a class="site-nav__link" href="#/about" data-nav="about">关于</a>
-    </nav>
-    <button class="capsule theme-btn" type="button" data-action="theme" aria-pressed="false" title="日落后自动夜读、日出后恢复；手动切换保持到下一次日出或日落">
-      <span class="glass" aria-hidden="true"><span class="glass__effect"></span><span class="glass__tint"></span><span class="glass__shine"></span></span>
-      <svg class="icon theme-btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path class="fill" d="M12 4a8 8 0 0 1 0 16z"/></svg>
-      <span class="theme-btn__label">夜读</span>
-    </button>
-  </header>
+  <!-- ============ 页眉：三颗悬浮玻璃胶囊（品牌 / 导航 / 夜读），由 src/app/chrome.tsx 挂载 ============ -->
+  <header class="site-header" id="site-header"></header>
 
-  <!-- ============ 页面容器（内容由 assets/js/*.js 按数据渲染，不写死诗文） ============ -->
+  <!-- ============ 页面容器（内容由 src/app/pages.tsx 按数据渲染，不写死诗文） ============ -->
   <main class="page" id="page-home"></main>
   <main class="page" id="page-list"></main>
   <main class="page" id="page-poem"></main>
@@ -122,45 +95,9 @@
     </div>
   </footer>
 
-  <!-- ============ 手机底部标签栏（<810 显示，同时隐藏页眉导航）；router 给 .site-nav__link 设 aria-current ============ -->
-  <nav class="tabbar" aria-label="底部导航">
-    <span class="glass" aria-hidden="true"><span class="glass__effect"></span><span class="glass__tint"></span><span class="glass__shine"></span></span>
-    <a class="site-nav__link tabbar__item" href="#/home" data-nav="home">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.4 12 4l8 6.4V19a1 1 0 0 1-1 1h-4.2v-5.6H9.2V20H5a1 1 0 0 1-1-1z"/></svg>
-      <span class="tabbar__label">首页</span>
-    </a>
-    <a class="site-nav__link tabbar__item" href="#/list" data-nav="list">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10 5 7.2 4.6 4 5v13.5c3.2-.4 6 0 8 1.5 2-1.5 4.8-1.9 8-1.5V5c-3.2-.4-6 0-8 1.5zM12 6.5V20"/></svg>
-      <span class="tabbar__label">诗集</span>
-    </a>
-    <a class="site-nav__link tabbar__item" href="#/authors" data-nav="authors">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.7-3.9 3.6-6.2 7.2-6.2s6.5 2.3 7.2 6.2z"/></svg>
-      <span class="tabbar__label">诗人</span>
-    </a>
-    <a class="site-nav__link tabbar__item" href="#/about" data-nav="about">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2M12 7.8v.1"/></svg>
-      <span class="tabbar__label">关于</span>
-    </a>
-  </nav>
+  <!-- ============ 手机底部标签栏（<810 显示，同时隐藏页眉导航），由 src/app/chrome.tsx 挂载 ============ -->
+  <div id="site-tabbar"></div>
 
-  <script type="module" src="assets/js/glass-app.js"></script>
-  <script>
-    // 离线/跨刷新缓存；相对路径注册，作用域随部署子路径（/QingXin/）。特性检测 + 静默失败。
-    if ('serviceWorker' in navigator) {
-      // 旧版 Worker（qingxin-v1…v9）缓存里的模块与本页不配套：缺少 glass-*.js，或导出对不上
-      // （如 v9 的 router.js 仍从 pages.js 引入已删掉的 Kyne 渲染器）。本页若由旧 Worker 控制，新 Worker 接管后刷新一次。
-      if (navigator.serviceWorker.controller && window.caches) {
-        var legacySW = caches.keys().then(function (keys) {
-          return keys.some(function (k) { return /^qingxin-v[1-9]$/.test(k); });
-        }, function () { return false; });
-        navigator.serviceWorker.addEventListener('controllerchange', function () {
-          legacySW.then(function (legacy) { if (legacy) window.location.reload(); });
-        });
-      }
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
-      });
-    }
-  </script>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

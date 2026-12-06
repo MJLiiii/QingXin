@@ -1,8 +1,8 @@
-/* assets/js/weather.js 的纯函数部件：Open-Meteo 天气代码 → 天气标签（首选在前，后面是回落）与首页 chip 文字；
+/* src/lib/weather.js 的纯函数部件：Open-Meteo 天气代码 → 天气标签（首选在前，后面是回落）与首页 chip 文字；
    标签名与构建端词表（tools/lib/weather-tags.mjs）同源。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WEATHER_TAGS, currentWeather, weatherHTML, weatherTag } from '../../assets/js/weather.js';
+import { WEATHER_TAGS, currentWeather, weatherHTML, weatherTag } from '../../src/lib/weather.js';
 import { WEATHER_TAGS as TOOL_TAGS } from '../lib/weather-tags.mjs';
 
 const now = (code, extra) => ({ weather_code: code, temperature_2m: 18.4, is_day: 1, wind_speed_10m: 10, ...extra });

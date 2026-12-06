@@ -1,5 +1,5 @@
 /* IANA tz 数据库 → 时区代表城市坐标表 data/timezones.json（build-timezones.mjs 用它生成）。
-   夜读按本机时区的日出日落自动切换（assets/js/daylight.js）：浏览器只报得出时区名，坐标取该时区在
+   夜读按本机时区的日出日落自动切换（src/lib/daylight.js）：浏览器只报得出时区名，坐标取该时区在
    zone.tab / zone1970.tab 里登记的代表城市（Asia/Shanghai → 上海）。旧名与别名（Asia/Calcutta、PRC…，
    V8 常报旧名）来自 tzdata.zi 的「L 目标 别名」或 IANA 源码 backward 等文件的「Link 目标 别名」。
    纯函数，tools/tests/tzdata.test.mjs 直接测。 */

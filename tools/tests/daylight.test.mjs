@@ -1,10 +1,10 @@
-/* assets/js/daylight.js：夜读随当地日出日落自动切换的天文计算与规则（纯函数）。
+/* src/lib/daylight.js：夜读随当地日出日落自动切换的天文计算与规则（纯函数）。
    首帧脚本与跳转页里的副本由 theme-script.test.mjs 对照这里的 themeFor 核对。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   chosenTheme, isNight, localZone, matchPlace, nextChange, sunAltitude, themeFor, toggleOverride,
-} from '../../assets/js/daylight.js';
+} from '../../src/lib/daylight.js';
 
 const MIN = 6e4;
 const HOUR = 36e5;

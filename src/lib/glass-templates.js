@@ -1,25 +1,9 @@
-/* 玻璃界面的页面片段（纯函数，node 可测）：卡片、标签、分页胶囊等。
+/* 页面里的内容片段（纯函数，node 可测）：诗卡、诗人卡、元信息、大标题、错误卡、散文段落。
+   悬浮的玻璃控件（分页、分段标签、阅读工具栏、首页卡片）是 React 组件，见 src/app/parts.tsx。
    转义与路由链接来自 utils.js，navHref / displaySize / 命中高亮来自 templates.js；
-   钩子（data-nav、#pager-input 等）与 router / reader 约定一致。 */
+   钩子（data-nav 等）与 router / reader 约定一致。 */
 import { displaySize, highlighted, navHref } from './templates.js';
-import { esc, hrefFor } from './utils.js';
-
-// 悬浮控件的玻璃三层（折射 / 染色 / 高光），垫在控件内容下；span 以便放进 button / a。
-export var GLASS = '<span class="glass" aria-hidden="true">'
-  + '<span class="glass__effect"></span><span class="glass__tint"></span><span class="glass__shine"></span></span>';
-
-function svg(body) {
-  return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + body + '</svg>';
-}
-
-export var ICONS = {
-  arrow: svg('<path d="M5 12h13M13 6l6 6-6 6"/>'),
-  search: svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
-  first: svg('<path d="M12 6 6 12l6 6M18 6l-6 6 6 6"/>'),
-  prev: svg('<path d="M15 6 9 12l6 6"/>'),
-  next: svg('<path d="m9 6 6 6-6 6"/>'),
-  last: svg('<path d="m6 6 6 6-6 6M12 6l6 6-6 6"/>'),
-};
+import { esc } from './utils.js';
 
 // 印章头像取名字的第一个字（码点）：数据里的 seal 字段对扩展区汉字只存了半个代理对。
 export function sealOf(name) {
@@ -127,29 +111,6 @@ export function errorCard(message, actions) {
     + '</div></section>';
 }
 
-// 悬浮分页胶囊：保留 reader 之外 pages.js wirePager 依赖的 #pager / #pager-input[data-route][max] / #pager-go。
-export function pagerDock(route, page, pages) {
-  function btn(target, icon, label, on, edge) {
-    var cls = 'pager__btn' + (edge ? ' pager__btn--edge' : '');
-    if (!on) return '<span class="' + cls + ' pager__btn--off" aria-hidden="true">' + icon + '</span>';
-    var path = route + '/' + target;
-    return '<a class="' + cls + '" href="' + navHref(path) + '" data-nav="' + esc(path) + '" aria-label="' + label + '">'
-      + icon + '</a>';
-  }
-  return '<nav class="pager" id="pager" aria-label="分页">' + GLASS
-    + btn(0, ICONS.first, '第一页', page > 0, true)
-    + btn(page - 1, ICONS.prev, '上一页', page > 0)
-    + '<span class="pager__jump">'
-    + '<input class="pager__input" id="pager-input" type="number" inputmode="numeric" min="1" max="' + pages + '"'
-    + ' value="' + (page + 1) + '" data-route="' + esc(route) + '" aria-label="页码（共 ' + pages + ' 页）">'
-    + '<span class="pager__total latin" aria-hidden="true">/ ' + fmt(pages) + '</span>'
-    + '<button class="pager__go" id="pager-go" type="button">跳转</button>'
-    + '</span>'
-    + btn(page + 1, ICONS.next, '下一页', page < pages - 1)
-    + btn(pages - 1, ICONS.last, '最后一页', page < pages - 1, true)
-    + '</nav>';
-}
-
 export function proseBody(paras, faintFirst) {
   if (!paras || !paras.length) return '<div class="prose"><p class="prose--faint">尚未收录，敬请期待。</p></div>';
   return '<div class="prose">' + paras.map(function (p, i) {
@@ -162,43 +123,4 @@ export function pickTab(sections, remembered) {
   var filled = sections.filter(function (s) { return !s.empty; }).map(function (s) { return s.key; });
   if (filled.indexOf(remembered) >= 0) return remembered;
   return filled.length ? filled[0] : sections[0].key;
-}
-
-// 注释 / 译文 / 赏析 / 创作背景的分段标签。sections: [{ key, label(HTML), html, empty }]
-// 面板保留 .entry[data-section]：reader.js 的「查看全部注释」按它找注释栏；隐藏的面板仍在 DOM 里供注释浮层取词。
-export function poemTabs(sections, selected) {
-  var tabs = sections.map(function (s) {
-    var on = s.key === selected;
-    return '<button type="button" role="tab" class="tabs__tab' + (s.empty ? ' tabs__tab--empty' : '') + '"'
-      + ' id="poem-tab-' + s.key + '" data-tab="' + s.key + '" aria-controls="poem-panel-' + s.key + '"'
-      + ' aria-selected="' + on + '" tabindex="' + (on ? '0' : '-1') + '">'
-      + '<span class="tabs__label">' + s.label + '</span>'
-      + (s.empty ? '<span class="sr-only">（未收录）</span>' : '')
-      + '</button>';
-  }).join('');
-  var panels = sections.map(function (s) {
-    return '<section class="tab-panel entry" role="tabpanel" id="poem-panel-' + s.key + '"'
-      + ' aria-labelledby="poem-tab-' + s.key + '" data-section="' + s.key + '" tabindex="0"'
-      + (s.key === selected ? '' : ' hidden') + '>' + s.html + '</section>';
-  }).join('');
-  return {
-    tablist: '<div class="tabs" role="tablist" aria-label="注解">' + GLASS + tabs + '</div>',
-    panels: panels,
-  };
-}
-
-// 首页搜索卡：提交由 glass-ui.js 接管，跳到 #/list?q=…；热门词是普通 hash 链接。
-export function findForm(hints) {
-  return '<form class="find" role="search" aria-label="搜索诗词" data-find>'
-    + '<span class="find__icon" aria-hidden="true">' + ICONS.search + '</span>'
-    + '<input class="find__input" id="home-find" name="q" type="search" autocomplete="off"'
-    + ' autocapitalize="off" spellcheck="false" enterkeyhint="search"'
-    + ' placeholder="标题、作者或名句" aria-label="搜索诗词">'
-    + '<button class="btn btn--primary find__go" type="submit">搜索</button>'
-    + '</form>'
-    + ((hints && hints.length)
-      ? '<p class="find__hints"><span class="find__hint-label">试试</span>' + hints.map(function (word) {
-        return '<a class="chip chip--link" href="' + esc(hrefFor('list', { q: word })) + '">' + esc(word) + '</a>';
-      }).join('') + '</p>'
-      : '');
 }

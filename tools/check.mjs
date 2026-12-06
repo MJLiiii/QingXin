@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* 统一检查入口（npm run check）：
-   1. node --check 逐个语法检查 assets/js/**\/*.js、sw.js、tools/**\/*.mjs（遍历目录，新增/删除文件自动纳入）；
+   1. node --check 逐个语法检查 src/lib/**\/*.js、sw.js、tools/**\/*.mjs（遍历目录，新增/删除文件自动纳入；
+      src/app、src/components 的 TSX 由 Vite 构建检查，见 npm run build）；
    2. node --test tests/（单元测试）；
    3. node data/validate.mjs（只读数据一致性校验）。
    路径一律相对本文件解析，不依赖 cwd；任一步非零退出即整体失败。
@@ -36,7 +37,7 @@ function run(label, args, opts) {
 }
 
 const files = [
-  ...walk(join(ROOT, 'assets', 'js'), new Set(['.js']), []),
+  ...walk(join(ROOT, 'src', 'lib'), new Set(['.js']), []),
   join(ROOT, 'sw.js'),
   ...walk(TOOLS, new Set(['.mjs']), []),
 ];
@@ -49,6 +50,7 @@ for (const fp of files) {
 }
 console.log(`✓ 语法检查 ${files.length} 个文件`);
 
-run('单元测试', ['--test', join(TOOLS, 'tests')]);
+// 传 glob 而不是目录：Node 24 起 `node --test <目录>` 会把目录当成一个测试文件。
+run('单元测试', ['--test', join(TOOLS, 'tests', '*.test.mjs')]);
 run('数据校验', [join(TOOLS, 'data', 'validate.mjs')]);
 console.log('✓ check 通过');

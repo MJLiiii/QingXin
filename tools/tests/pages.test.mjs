@@ -1,25 +1,21 @@
-/* pages.js 的纯函数部件：诗文页原文 / 工具栏 / 注释行（第 k 个 .gloss 对应第 k 个 .notes__row，
+/* pages.js 的纯函数部件：诗文页原文 / 注释行（第 k 个 .gloss 对应第 k 个 .notes__row，
    reader.js 按下标取释义，错位即静默错释义）、今日一诗选取（含天气子池）、AI 免责文案。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WEATHER_MIN_POOL, aiNotice, notesHTML, pickFeatured, poemParts, weatherPool } from '../../assets/js/pages.js';
+import { WEATHER_MIN_POOL, aiNotice, notesHTML, pickFeatured, poemParts, weatherPool } from '../../src/lib/pages.js';
 
 const count = (html, re) => (html.match(re) || []).length;
 const lines = (n) => Array.from({ length: n }, (_, i) => `第${i + 1}句。`);
 
-test('vertical reading is offered up to 60 lines and dropped above', () => {
+test('poems over 60 lines are long: no vertical reading, long body', () => {
   const short = poemParts({ paragraphs: lines(60) }, {});
   assert.equal(short.longPoem, false);
-  assert.match(short.tools, /data-action="vertical"/);
   assert.doesNotMatch(short.original, /original__body--long/);
 
   const long = poemParts({ paragraphs: lines(61) }, {});
   assert.equal(long.longPoem, true);
-  assert.doesNotMatch(long.tools, /data-action="vertical"/);
   assert.match(long.original, /original__body--long/);
-  for (const parts of [short, long]) {
-    assert.match(parts.tools, /role="toolbar"[\s\S]*role="status"[\s\S]*data-action="copy"[\s\S]*data-action="share"[\s\S]*data-action="scale-down"[\s\S]*data-action="scale-up"/);
-  }
+  // 阅读工具栏（React，src/app/parts.tsx ReaderTools）按 longPoem 决定有没有「竖排」。
 });
 
 test('the preface is gloss line 0, body glosses keep their note index, and rows match', () => {

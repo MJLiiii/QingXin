@@ -1,9 +1,12 @@
 import { SEARCH_LIMIT, prepareLines, preparePoemIndex, searchPoemIndex } from './search-core.js';
 
 var dataPromise = null;
+// 站点根目录由主线程随消息带来（search.js 的 dataRoot()）：构建后本 worker 在 assets/ 下的带哈希文件里，
+// 按自身位置推算不可靠；没带时（旧消息、测试）退回按源码位置 src/lib/ 求。
+var root = null;
 
 function fetchData(file, label) {
-  var url = new URL('../../data/' + file, self.location.href);
+  var url = new URL('data/' + file, root || new URL('../../', self.location.href));
   return fetch(url).then(function (res) {
     if (!res.ok) throw new Error(label + ' -> ' + res.status);
     return res.json();
@@ -28,6 +31,7 @@ function loadData() {
 
 self.onmessage = async function (event) {
   var data = event.data || {};
+  if (data.root && !root) root = data.root;
   try {
     var loaded = await loadData();
     if (data.warm) {

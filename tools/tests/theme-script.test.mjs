@@ -1,11 +1,11 @@
 /* index.html 的首帧脚本与两个旧地址跳转页各抄了一份夜读规则（首帧时模块还没加载），必须与
-   assets/js/daylight.js 的 themeFor 一致：用 node:vm 直接跑页面里的内联脚本（假 localStorage、Date、
+   src/lib/daylight.js 的 themeFor 一致：用 node:vm 直接跑页面里的内联脚本（假 localStorage、Date、
    Intl、location），逐点比较。天文算式抄得一字不差，所以结果逐位相同，不必避开日出日落附近的时刻。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { matchPlace, themeFor } from '../../assets/js/daylight.js';
+import { matchPlace, themeFor } from '../../src/lib/daylight.js';
 
 const HOUR = 36e5;
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');

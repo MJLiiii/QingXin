@@ -1,4 +1,4 @@
-import { fetchJSON } from './data.js';
+import { dataRoot, fetchJSON } from './data.js';
 import { SEARCH_LIMIT, searchPoemIndex } from './search-core.js';
 
 var worker = null;
@@ -85,7 +85,7 @@ export async function searchPoems(q, limit) {
   try {
     var result = await new Promise(function (resolve, reject) {
       pending.set(id, { resolve: resolve, reject: reject });
-      w.postMessage({ id: id, q: q, limit: limit });
+      w.postMessage({ id: id, q: q, limit: limit, root: dataRoot().href });
     });
     return withMatchMetadata(result);
   } catch (e) {
@@ -96,7 +96,7 @@ export async function searchPoems(q, limit) {
 export function warmSearchIndex() {
   var w = ensureWorker();
   if (w) {
-    try { w.postMessage({ id: ++seq, warm: true }); } catch (e) { workerFailed = true; }
+    try { w.postMessage({ id: ++seq, warm: true, root: dataRoot().href }); } catch (e) { workerFailed = true; }
   } else {
     loadSearchData().catch(function () { return null; });
   }

@@ -16,3 +16,7 @@ crawl-all.log*
 
 # 说明：data/** 是网站运行所需，应当提交入库；
 # 源仓库 ../chinese-poetry-src 在本仓库之外，不受此文件影响。
+
+# 前端构建（npm install / npm run build）
+node_modules/
+dist/
