@@ -46,6 +46,8 @@
   --pop-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
   --seg-selected-bg: rgba(255, 250, 243, 0.96);
   --seg-selected-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 3px 10px rgba(0, 0, 0, 0.06);
+  /* 分段标签的滑动透镜（GlassLens）取高光的底色当透镜颜色：须不透明（Dawn surface / Moon highlight med） */
+  --seg-lens-bg: #fffaf3;
 
   /* 内容卡片：半透明（背景本身是柔光，不必再模糊） */
   --card-bg: rgba(255, 250, 243, 0.68);
@@ -158,6 +160,7 @@
     --pop-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     --seg-selected-bg: rgba(224, 222, 244, 0.14);
     --seg-selected-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(224, 222, 244, 0.12);
+    --seg-lens-bg: #44415a;
     --card-bg: rgba(42, 39, 63, 0.55);
     --card-bg-hover: rgba(57, 53, 82, 0.7);
     --card-strong: rgba(42, 39, 63, 0.72);
@@ -217,6 +220,7 @@
   --pop-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   --seg-selected-bg: rgba(224, 222, 244, 0.14);
   --seg-selected-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(224, 222, 244, 0.12);
+  --seg-lens-bg: #44415a;
   --card-bg: rgba(42, 39, 63, 0.55);
   --card-bg-hover: rgba(57, 53, 82, 0.7);
   --card-strong: rgba(42, 39, 63, 0.72);
@@ -310,16 +314,9 @@ body {
   stroke-linejoin: round;
 }
 
-/* 折射滤镜的定义：0×0 绝对定位（display:none 的 SVG 里的滤镜 Firefox 不应用） */
-.glass-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-/* ---------- 流光背景：固定在视口，垫在所有内容下 ---------- */
+/* ---------- 流光背景：固定在视口，垫在所有内容下 ----------
+   静止不动：Liquid Glass UI 把页面画进折射纹理，背后的东西一动就得逐帧重画（live），代价太大。
+   柔光只用径向渐变（不用 filter: blur），玻璃取景时看得见它。 */
 
 .ambient {
   position: fixed;
@@ -335,84 +332,39 @@ body {
   width: 72vmax;
   height: 72vmax;
   border-radius: 50%;
-  will-change: transform;
-  animation: 40s ease-in-out infinite alternate both;
 }
 
 .ambient__blob--1 {
   top: -34vmax;
   left: -22vmax;
   background: radial-gradient(closest-side, var(--blob-1), transparent);
-  animation-name: qx-drift-a;
-  animation-duration: 38s;
 }
 
 .ambient__blob--2 {
   top: -6vmax;
   right: -36vmax;
   background: radial-gradient(closest-side, var(--blob-2), transparent);
-  animation-name: qx-drift-b;
-  animation-duration: 46s;
 }
 
 .ambient__blob--3 {
   bottom: -40vmax;
   left: 12vw;
   background: radial-gradient(closest-side, var(--blob-3), transparent);
-  animation-name: qx-drift-c;
-  animation-duration: 54s;
 }
 
-@keyframes qx-drift-a { to { transform: translate(22vmax, 14vmax) scale(1.12); } }
-@keyframes qx-drift-b { to { transform: translate(-18vmax, 20vmax) scale(0.92); } }
-@keyframes qx-drift-c { to { transform: translate(16vmax, -18vmax) scale(1.08); } }
-
-/* ---------- 玻璃：折射 / 染色 / 高光三层，垫在悬浮控件内容下 ---------- */
+/* ---------- 悬浮玻璃控件（Liquid Glass UI：WebGL2 折射；src/app/chrome.tsx、parts.tsx） ----------
+   这些元素是组件的 [data-glass-host]：玻璃就绪前（及没有 WebGL2 时）是组件自带的 CSS 磨砂外观，
+   就绪后组件把宿主的底色、边框、阴影、backdrop-filter 一律清空（!important），改由 WebGL 画。
+   玻璃的染色取宿主继承到的 --glass-tint（Rosé Pine 的底色，夜读时自动换成 Moon）。 */
 
 .capsule,
 .tabbar,
 .tabs,
 .tools-dock,
 .pager {
-  position: relative;
-  isolation: isolate; /* .glass 的 z-index:-1 留在控件内部 */
   border-radius: var(--r-pill);
   box-shadow: var(--glass-shadow);
 }
-
-.glass,
-.glass > * {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-
-.glass {
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.glass__effect {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  filter: url(#qx-glass);
-}
-
-.glass__tint {
-  background: var(--glass-tint);
-  transition: background-color var(--dur) var(--ease);
-}
-
-.glass__shine {
-  box-shadow:
-    inset 0 0 0 1px var(--glass-border),
-    inset -1px -1px 1px 1px var(--glass-shine-1),
-    inset 2px 2px 1px var(--glass-shine-2);
-}
-
-/* 页面滚动后页眉胶囊底色加深，压住下面滚过的文字 */
-.site-header[data-scrolled] .glass__tint { background: var(--glass-tint-strong); }
 
 /* ---------- 按钮 / 胶囊标签 ---------- */
 
@@ -695,7 +647,19 @@ body {
 .theme-btn__icon .fill { fill: currentColor; stroke: none; }
 
 .theme-btn[aria-pressed="true"] { color: var(--btn-fg); }
-.theme-btn[aria-pressed="true"] .glass__tint { background: var(--btn-bg); }
+
+/* 按下：胶囊里铺一层实色（玻璃宿主的底色就绪后被清空，这层在玻璃之上、文字之下） */
+.theme-btn[aria-pressed="true"]::after {
+  content: "" / "";
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--btn-bg);
+  pointer-events: none;
+}
+
+.theme-btn > * { position: relative; z-index: 1; }
 .theme-btn[aria-pressed="true"] .theme-btn__icon { transform: rotate(180deg); }
 
 /* ---------- 手机底部标签栏（≥810 隐藏；与页眉导航同一时刻只露出一个） ---------- */
@@ -1798,12 +1762,20 @@ body {
   position: sticky;
   top: var(--sticky-top);
   z-index: 20;
+  height: var(--tabs-h);
+  padding: 5px;
+}
+
+/* 标签列：GlassLens（选中项的滑动透镜）要求容器 relative + isolate，且它是第一个子元素 */
+.tabs__list {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
-  height: var(--tabs-h);
-  padding: 5px;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .tabs__tab {
@@ -1828,13 +1800,24 @@ body {
     box-shadow var(--dur) var(--ease);
 }
 
-.tabs__tab:hover { background-color: var(--nav-hover-bg); }
+.tabs__tab:not([aria-selected="true"]):hover { background-color: var(--nav-hover-bg); }
 
-.tabs__tab[aria-selected="true"] {
-  background-color: var(--seg-selected-bg);
+.tabs__tab[aria-selected="true"] { font-weight: 600; }
+
+/* 选中项的静止高光：GlassLens 取它的底色与圆角当透镜的颜色与形状；透镜移动时它隐身 */
+.tabs__highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--r-pill);
+  background-color: var(--seg-lens-bg);
   box-shadow: var(--seg-selected-shadow);
-  font-weight: 600;
+  pointer-events: none;
 }
+
+[data-glass-moving] .tabs__highlight { opacity: 0; }
+
+.tabs__label { position: relative; z-index: 2; }
 
 .tabs__tab[aria-selected="true"] .tabs__label {
   text-decoration-line: underline;
@@ -2234,19 +2217,30 @@ body {
   font-weight: 500;
 }
 
+.site-footer__link {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+
 /* ---------- 兜底：不支持 backdrop-filter / 降低透明度 / 强制配色 ---------- */
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass__tint,
-  .site-header[data-scrolled] .glass__tint,
   .search { background: var(--glass-tint-solid); }
   .gloss-pop { background: var(--surface); }
-  .theme-btn[aria-pressed="true"] .glass__tint { background: var(--btn-bg); }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .ambient,
-  .glass__effect { display: none; }
+  .ambient { display: none; }
+  /* 玻璃控件改实底：盖过组件「就绪后透明」的 !important，并收起 WebGL 画布 */
+  :root [data-glass-host],
+  :root [data-glass-host][data-glass-ready] {
+    background: var(--surface) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  [data-glass-host] > canvas { display: none; }
   /* 内容卡片本体改实底：整体换 token。夜读块的 :root:not(…) / :root[data-theme] 是 (0,2,0)，这里用 :root:root:root
      (0,3,0) 压过它们，不依赖源序；用 background 简写叠渐变的四张卡（今日一诗、原文、资料卡、关于页首卡）也一并变实底。
      悬停色 --card-bg-hover 与原先的兜底一样不改。只在本块内覆盖，不进 :root。 */
@@ -2256,30 +2250,24 @@ body {
     --card-glow: transparent;
     --card-glow-2: transparent;
   }
-  .glass__tint,
-  .site-header[data-scrolled] .glass__tint,
   .gloss-pop,
   .search {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .theme-btn[aria-pressed="true"] .glass__tint { background: var(--btn-bg); }
 }
 
 @media (forced-colors: active) {
   .ambient,
-  .glass,
+  [data-glass-host] > canvas,
   .hero-card__seal { display: none; }
   /* 透明背景仍透明：悬浮控件显式画底和边框 */
-  .capsule,
-  .tabbar,
-  .tabs,
-  .tools-dock,
-  .pager,
+  :root [data-glass-host],
+  :root [data-glass-host][data-glass-ready],
   .search {
-    background: Canvas;
-    border: 1px solid CanvasText;
+    background: Canvas !important;
+    border: 1px solid CanvasText !important;
   }
   .theme-btn[aria-pressed="true"],
   .site-nav__link[aria-current="page"],
@@ -2552,7 +2540,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .ambient__blob { animation: none; }
   *,
   *::before,
   *::after {

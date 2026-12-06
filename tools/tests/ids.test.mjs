@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { ANN_FILE_RE, LIST_PAGE_SIZE, SUB_CHUNK, authorBucket, pad3, pad4, parseId, poemShardFile } from '../lib/ids.mjs';
 import { flag, opt, positionals } from '../lib/argv.mjs';
 import { ANN_DIR, DATA, ROOT, TOOLS, readJson } from '../lib/paths.mjs';
-import * as data from '../../assets/js/data.js';
+import * as data from '../../src/lib/data.js';
 
 test('ids and buckets come from the browser module and match the documented scheme', () => {
   assert.equal(parseId, data.parseId);

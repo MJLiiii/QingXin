@@ -66,7 +66,7 @@ if (errors.length) { // manifest 坏了，后面的分片公式无从谈起：�
   process.exit(1);
 }
 // 前端不读 manifest：data.js 的两个常量必须与它一致（否则 loadPoem 反解错子文件、预取错索引页）。
-if (manifest.subChunkSize !== SUB_CHUNK) addError(`manifest.subChunkSize ${manifest.subChunkSize} != assets/js/data.js SUB_CHUNK ${SUB_CHUNK}`);
+if (manifest.subChunkSize !== SUB_CHUNK) addError(`manifest.subChunkSize ${manifest.subChunkSize} != src/lib/data.js SUB_CHUNK ${SUB_CHUNK}`);
 if (manifest.pageSize % LIST_PAGE_SIZE !== 0) addError(`manifest.pageSize ${manifest.pageSize} 不能被 LIST_PAGE_SIZE ${LIST_PAGE_SIZE} 整除`);
 
 const search = await readJson(join(DATA, 'search.json'));

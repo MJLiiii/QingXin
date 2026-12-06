@@ -1,22 +1,21 @@
+/* glass-templates.js 的内容片段（诗卡、诗人卡、元信息、大标题、错误卡、散文段落）：标记由这里钉住。
+   悬浮的玻璃控件（分页、分段标签、阅读工具栏、首页卡片）已是 React 组件（src/app/parts.tsx），在浏览器里核对。 */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   errorCard,
   fmt,
-  findForm,
   hitCard,
   metaChips,
   pageTitle,
-  pagerDock,
   pickTab,
   poemCard,
-  poemTabs,
   poetTile,
   proseBody,
   seal,
   sealOf,
   workCard,
-} from '../../assets/js/glass-templates.js';
+} from '../../src/lib/glass-templates.js';
 
 test('seal glyphs take the first code point of the name', () => {
   assert.equal(sealOf('𬤇禅师'), '𬤇');
@@ -79,26 +78,6 @@ test('meta chips skip empty values', () => {
   assert.match(html, /<dt class="fact__label">&lt;x&gt;<\/dt><dd class="fact__value"><b>v<\/b><\/dd>/);
 });
 
-test('pager dock keeps the wirePager hooks and disables the ends', () => {
-  const first = pagerDock('list', 0, 3147);
-  assert.match(first, /<nav class="pager" id="pager" aria-label="分页">/);
-  assert.match(first, /id="pager-input" type="number" inputmode="numeric" min="1" max="3147" value="1" data-route="list"/);
-  assert.match(first, /id="pager-go" type="button"/);
-  assert.equal((first.match(/pager__btn--off/g) || []).length, 2);
-  assert.match(first, /href="#\/list\/1" data-nav="list\/1" aria-label="下一页"/);
-  assert.match(first, /href="#\/list\/3146" data-nav="list\/3146" aria-label="最后一页"/);
-  assert.match(first, /pager__total latin" aria-hidden="true">\/ 3,147</);
-
-  const last = pagerDock('authors', 204, 205);
-  assert.match(last, /href="#\/authors\/0" data-nav="authors\/0" aria-label="第一页"/);
-  assert.match(last, /href="#\/authors\/203" data-nav="authors\/203" aria-label="上一页"/);
-  assert.equal((last.match(/pager__btn--off/g) || []).length, 2);
-  assert.doesNotMatch(last, /aria-label="下一页"/);
-
-  const only = pagerDock('list', 0, 1);
-  assert.equal((only.match(/pager__btn--off/g) || []).length, 4);
-});
-
 test('prose body escapes paragraphs and shows a placeholder when empty', () => {
   assert.equal(proseBody([]), '<div class="prose"><p class="prose--faint">尚未收录，敬请期待。</p></div>');
   assert.equal(proseBody(null), proseBody([]));
@@ -121,33 +100,6 @@ test('tab choice prefers the remembered non-empty tab', () => {
   assert.equal(pickTab(later, 'notes'), 'appreciation');
   const none = SECTIONS.map((s) => ({ ...s, empty: true }));
   assert.equal(pickTab(none, 'translation'), 'notes');
-});
-
-test('poem tabs follow the ARIA tabs pattern', () => {
-  const { tablist, panels } = poemTabs(SECTIONS, 'translation');
-  assert.match(tablist, /^<div class="tabs" role="tablist" aria-label="注解"><span class="glass" aria-hidden="true">/);
-  const tabs = tablist.match(/<button[^>]*>/g);
-  assert.equal(tabs.length, 4);
-  assert.equal(tabs.filter((t) => t.includes('aria-selected="true"')).length, 1);
-  assert.match(tablist, /id="poem-tab-translation" data-tab="translation" aria-controls="poem-panel-translation" aria-selected="true" tabindex="0"/);
-  assert.match(tablist, /id="poem-tab-notes" data-tab="notes" aria-controls="poem-panel-notes" aria-selected="false" tabindex="-1"/);
-  assert.match(tablist, /class="tabs__tab tabs__tab--empty" id="poem-tab-appreciation"[^>]*>[^]*?<span class="sr-only">（未收录）<\/span><\/button>/);
-  assert.doesNotMatch(tablist.split('poem-tab-appreciation')[0], /sr-only/);
-
-  const sections = panels.match(/<section[^>]*>/g);
-  assert.equal(sections.length, 4);
-  assert.equal(sections.filter((s) => !s.includes(' hidden')).length, 1);
-  assert.match(panels, /<section class="tab-panel entry" role="tabpanel" id="poem-panel-translation" aria-labelledby="poem-tab-translation" data-section="translation" tabindex="0">T<\/section>/);
-  assert.match(panels, /id="poem-panel-notes"[^>]*data-section="notes"[^>]* hidden><div class="notes">/);
-});
-
-test('home search form carries hint links to the list search', () => {
-  const html = findForm(['明月', '<x>']);
-  assert.match(html, /<form class="find" role="search" aria-label="搜索诗词" data-find>/);
-  assert.match(html, /id="home-find" name="q" type="search"/);
-  assert.match(html, /href="#\/list\?q=%E6%98%8E%E6%9C%88">明月<\/a>/);
-  assert.match(html, /href="#\/list\?q=%3Cx%3E">&lt;x&gt;<\/a>/);
-  assert.doesNotMatch(findForm([]), /find__hints/);
 });
 
 test('page titles carry their size tier and code-point count', () => {

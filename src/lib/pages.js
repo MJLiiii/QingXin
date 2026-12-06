@@ -1,5 +1,5 @@
 /* 页面共用的数据与交互辅助：搜索框联动、分页跳转、今日一诗选取、诗文页数据与原文部件
-   （含原文逐句块 .original__line）。各页面的布局在 glass-pages.js。 */
+   （含原文逐句块 .original__line）。各页面的布局在 src/app/pages.tsx。 */
 import { loadAnnotation, loadAuthor, loadPoem } from './data.js';
 import { SEARCH_LIMIT } from './search-core.js';
 import { searchPoems } from './search.js';
@@ -213,7 +213,8 @@ export function notesHTML(notes) {
     : '<p class="prose--faint">尚未收录，敬请期待。</p>') + '</div>';
 }
 
-// 原文区的共用部件：阅读工具栏、带注释词的原文、注释条目（与 .notes__row 顺序一一对应）。
+// 原文区的共用部件：带注释词的原文、注释条目（与 .notes__row 顺序一一对应）；longPoem 时不提供竖排
+// （阅读工具栏是 React 组件 src/app/parts.tsx ReaderTools）。
 export function poemParts(poem, ann) {
   var paragraphs = poem.paragraphs || [];
   var hasNotes = !!(ann.notes && ann.notes.length && ann.notes.some(function (n) { return n.term || n.def; }));
@@ -222,15 +223,6 @@ export function poemParts(poem, ann) {
   var glossed = glossLines((ann.preface ? [ann.preface] : []).concat(paragraphs), notes);
   var prefaceHTML = ann.preface ? glossed.shift() : '';
   var longPoem = paragraphs.length > VERTICAL_MAX_LINES;
-
-  var tools = '<div class="reader-tools" role="toolbar" aria-label="阅读工具">'
-    + '<span class="reader-tools__status" role="status" aria-live="polite"></span>'
-    + '<button type="button" class="reader-tools__btn" data-action="copy">复制</button>'
-    + '<button type="button" class="reader-tools__btn" data-action="share">分享</button>'
-    + (longPoem ? '' : '<button type="button" class="reader-tools__btn" data-action="vertical" aria-pressed="false">竖排</button>')
-    + '<button type="button" class="reader-tools__btn" data-action="scale-down" aria-label="缩小字号">A−</button>'
-    + '<button type="button" class="reader-tools__btn" data-action="scale-up" aria-label="放大字号">A+</button>'
-    + '</div>';
 
   var original = '<div class="original">';
   if (ann.preface) {
@@ -250,7 +242,6 @@ export function poemParts(poem, ann) {
     hasNotes: hasNotes,
     notes: notes,
     longPoem: longPoem,
-    tools: tools,
     original: original,
   };
 }

@@ -10,7 +10,7 @@ var NAV_OF = { home: 'home', list: 'list', poem: 'list', authors: 'authors', aut
 var PAGES = Object.keys(NAV_OF);
 var DEFAULT_TITLE = '情心 · 慢读古典';
 
-var renderers = {};         // 页面 → 渲染函数，由 startRouter(pages) 传入（glass-pages.js）
+var renderers = {};         // 页面 → 渲染函数，由 startRouter(pages) 传入（src/app/pages.tsx）
 var rendered = {};          // 页面 → 当前 DOM 对应的规范化路由键；命中时返回不重建 DOM
 var titles = {};            // 页面 → document.title
 var seq = 0;                // 导航序号：过期的异步渲染不得写 DOM、不得切换页面
@@ -196,13 +196,6 @@ function onKeydown(e) {
 }
 
 export function startRouter(pages) {
-  if (!pages) {
-    // 不传渲染器的只有已删除的 Kyne 入口 app.js（kyne/ 页面，及 v7 之前根目录的旧版页面）：
-    // 那是旧版 Worker 从缓存送来的旧页面，直接去站点根目录的新站。目标按本模块位置（assets/js/）求，
-    // 与旧页面在哪一层无关；带空查询（?）是为了不在旧缓存里命中旧页面。旧 Worker 淘汰后可删。
-    window.location.replace(new URL('../../?', import.meta.url).href + window.location.hash);
-    return;
-  }
   renderers = pages;
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
   document.addEventListener('click', onClick);

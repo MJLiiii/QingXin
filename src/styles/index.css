@@ -1,0 +1,17 @@
+/* 样式入口：Tailwind v4（Liquid Glass UI 组件用到它的工具类，含 preflight）+ 本站的 glass.css。
+   glass.css 不分层（unlayered），总能压过 Tailwind 各层与组件的工具类；组件自己的「玻璃就绪后透明」规则
+   也是不分层的 !important，见 src/components/liquid-glass/glass-layer.tsx GLASS_CSS。 */
+@import 'tailwindcss';
+@import './glass.css';
+
+/* 组件里的 dark: 跟随夜读：data-theme="dark"，或系统深色且读者没有手动选浅色（与 glass.css 两个夜读块同一条件）。 */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}

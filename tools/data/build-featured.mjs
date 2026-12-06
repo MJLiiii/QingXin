@@ -88,7 +88,7 @@ console.log(`lines.json:${lineRows.length} 行(非 AI 注释 ${annotated.size},�
   `${unresolved ? `,${unresolved} 个 id 不在语料中!` : ''}),${Buffer.byteLength(linesJson)} 字节`);
 
 /* 4) data/weather.json —— 首页按天气选诗的子池:每个标签下的推荐诗 id,按推荐池顺序排列(diff 稳定)。
-      前端按当地天气取第一个足够大的子池(assets/js/pages.js weatherPool),不够则回落到整池。 */
+      前端按当地天气取第一个足够大的子池(src/lib/pages.js weatherPool),不够则回落到整池。 */
 const WEATHER_OUT = join(DATA, 'weather.json');
 const tags = Object.fromEntries(WEATHER_TAGS.map((tag) => [tag, []]));
 let noText = 0;

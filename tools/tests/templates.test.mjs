@@ -6,14 +6,14 @@ import {
   glossTerm,
   heroLines,
   highlighted,
-} from '../../assets/js/templates.js';
+} from '../../src/lib/templates.js';
 import {
   groupStanzas,
   hashPath,
   hrefFor,
   localDateKey,
   seededRandom,
-} from '../../assets/js/utils.js';
+} from '../../src/lib/utils.js';
 
 test('display sizes count code points, not UTF-16 units', () => {
   assert.equal(displaySize('静夜思'), 's');

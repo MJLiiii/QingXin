@@ -5,9 +5,9 @@ import {
   prepareLines,
   searchAuthorIndex,
   searchPoemIndex,
-} from '../../assets/js/search-core.js';
-import { hitCard, poetTile } from '../../assets/js/glass-templates.js';
-import { searchBoxHTML } from '../../assets/js/templates.js';
+} from '../../src/lib/search-core.js';
+import { hitCard, poetTile } from '../../src/lib/glass-templates.js';
+import { searchBoxHTML } from '../../src/lib/templates.js';
 
 test('normalizes traditional characters, whitespace, and punctuation', () => {
   assert.equal(normalizeSearchText(' 《 靜夜思 》 '), '静夜思');
@@ -286,10 +286,10 @@ async function withBrowserGlobals(fetchImpl, run) {
 async function loadWorker(tag) {
   const posted = [];
   globalThis.self = {
-    location: { href: 'https://example.test/assets/js/search-worker.js' },
+    location: { href: 'https://example.test/src/lib/search-worker.js' },
     postMessage(message) { posted.push(message); },
   };
-  await import(`../../assets/js/search-worker.js?${tag}`);
+  await import(`../../src/lib/search-worker.js?${tag}`);
   const onmessage = globalThis.self.onmessage;
   return async (data) => {
     posted.length = 0;
@@ -302,7 +302,7 @@ async function loadWorker(tag) {
 // for the whole process, so lines.json must not have loaded successfully yet.
 test('title/author search still works on both paths when lines.json is missing', async () => {
   await withBrowserGlobals(routeFetch({ '/search.json': integrationIndex, '/lines.json': 404 }), async () => {
-    const mainModule = await import('../../assets/js/search.js?fallback-missing-lines');
+    const mainModule = await import('../../src/lib/search.js?fallback-missing-lines');
     const workerSearch = await loadWorker('worker-missing-lines');
 
     const main = await mainModule.searchPoems('靜夜思', 10);
@@ -323,7 +323,7 @@ test('title/author search still works on both paths when lines.json is missing',
 test('module worker and main-thread fallback return equivalent ranked matches', async () => {
   const routes = { '/search.json': integrationIndex, '/lines.json': integrationLines };
   await withBrowserGlobals(routeFetch(routes), async () => {
-    const mainModule = await import('../../assets/js/search.js?fallback-integration');
+    const mainModule = await import('../../src/lib/search.js?fallback-integration');
     const workerSearch = await loadWorker('worker-integration');
     const mainRows = {};
     let id = 0;

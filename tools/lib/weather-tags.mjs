@@ -3,8 +3,8 @@
    （一个明确的意象即可入选），single 单字每处 1 分（已被 strong 或 exclude 吃掉的不重复计）。短标题（如《江雪》《夜雨寄北》）按 3 倍计，
    长标题多含人名地名（「校书叔云」「扶风界」），只按 1 倍计；词的标题若只是首句，正文里已算过，不再计。
    总分达到门槛才入选：MIN_SCORE，正文每满 LONG_STEP 个汉字再加 1（长篇里一句「五岭炎蒸地」不算写暑热）。
-   一首诗可以有多个标签。标签名与前端 assets/js/weather.js 共用。 */
-export { WEATHER_TAGS } from '../../assets/js/weather.js';
+   一首诗可以有多个标签。标签名与前端 src/lib/weather.js 共用。 */
+export { WEATHER_TAGS } from '../../src/lib/weather.js';
 
 export const MIN_SCORE = 3;
 const LONG_STEP = 100;
