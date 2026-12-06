@@ -107,6 +107,7 @@
   --tabbar-gap: 12px;
   --tabbar-space: 0px; /* 标签栏占去的底部空间（桌面为 0） */
   --bento-gap: 16px;
+  --home-footer-space: 92px; /* 首页页脚占的高度：上外边距 24 + 卡片 54 + 下外边距 14，算进首屏 */
   --content-w: min(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)), var(--max));
   /* 注释浮层避开悬浮页眉与底部标签栏（reader.js positionGloss 读取，须注册为长度才能取到 px） */
   --pop-inset-top: var(--header-space);
@@ -855,14 +856,17 @@ body {
   padding-top: 12px;
 }
 
-/* 今日一诗：大字铺满卡片，右下角淡色印章水印；视口够高（桌面约 630px 起）时与搜索卡一起放进首屏 */
+/* 首页的页脚紧跟在搜索卡下面，和两张卡一起放进首屏（--home-footer-space） */
+body:has(#page-home.is-active) .site-footer { margin-top: 24px; }
+
+/* 今日一诗：大字铺满卡片，右下角淡色印章水印；视口够高（桌面约 720px 起）时与搜索卡、页脚一起放进首屏 */
 .hero-card {
   position: relative;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 28px;
-  min-height: clamp(360px, calc(100svh - var(--header-space) - 280px), 560px);
+  min-height: clamp(320px, calc(100svh - var(--header-space) - 280px - var(--home-footer-space)), 560px);
   padding: 28px 32px 30px;
   border-radius: var(--r-xl);
   background:
@@ -904,8 +908,8 @@ body {
 .hero-card__lines {
   margin: auto 0 0;
   font-size: clamp(28px, calc(100cqi / (var(--hero-chars, 5) + 0.6)), 112px);
-  /* 矮窗口再按视口高度收小（480px ≈ 卡片上方 + 卡片其余部分 + 搜索卡），两行大字留在首屏 */
-  font-size: clamp(28px, min(100cqi / (var(--hero-chars, 5) + 0.6), (100svh - 480px) / 2.3), 112px);
+  /* 矮窗口再按视口高度收小（510px ≈ 卡片上方 + 卡片其余部分 + 搜索卡，再加页脚），两行大字留在首屏 */
+  font-size: clamp(28px, min(100cqi / (var(--hero-chars, 5) + 0.6), (100svh - 510px - var(--home-footer-space)) / 2.3), 112px);
   font-weight: 600;
   line-height: 1.14;
   letter-spacing: -0.01em;
@@ -2331,6 +2335,7 @@ body {
     --tabs-h: 48px;
     --tabbar-space: calc(var(--tabbar-h) + 2 * var(--tabbar-gap) + env(safe-area-inset-bottom));
     --bento-gap: 12px;
+    --home-footer-space: 110px; /* 上外边距 24 + 竖排的页脚卡片 86 */
     --r-lg: 18px;
     --r-xl: 24px;
   }
@@ -2378,16 +2383,16 @@ body {
 
   .home-stack { padding-top: 0; }
 
-  /* 视口够高（约 610px 起）时，今日一诗与搜索卡都停在底部标签栏之上 */
+  /* 视口够高（约 760px 起）时，今日一诗、搜索卡与页脚都停在底部标签栏之上 */
   .hero-card {
-    min-height: clamp(260px, calc(100svh - var(--header-space) - var(--tabbar-space) - 300px), 460px);
+    min-height: clamp(260px, calc(100svh - var(--header-space) - var(--tabbar-space) - 300px - var(--home-footer-space)), 460px);
     gap: 20px;
     padding: 20px 20px 22px;
   }
-  /* 12 字的句子在 320 也不折行；矮屏再按视口高度收小（560px ≈ 卡片其余部分 + 搜索卡 + 标签栏） */
+  /* 12 字的句子在 320 也不折行；矮屏再按视口高度收小（590px ≈ 卡片其余部分 + 搜索卡 + 标签栏，再加页脚） */
   .hero-card__lines {
     font-size: clamp(22px, calc(100cqi / (var(--hero-chars, 5) + 0.5)), 112px);
-    font-size: clamp(22px, min(100cqi / (var(--hero-chars, 5) + 0.5), (100svh - 560px) / 2.3), 112px);
+    font-size: clamp(22px, min(100cqi / (var(--hero-chars, 5) + 0.5), (100svh - 590px - var(--home-footer-space)) / 2.3), 112px);
   }
   .hero-card__foot {
     flex-direction: column;
@@ -2469,15 +2474,11 @@ body {
   .section--top > .prose { padding: 36px 24px; }
 
   .site-footer { margin-top: 64px; }
-  /* 首页只有两张卡：页脚推到首屏之下（64px = 上面的页脚外边距），不被底部标签栏压住 */
-  #page-home.is-active {
-    min-height: calc(100vh - var(--header-space) - 64px);
-    min-height: calc(100lvh - var(--header-space) - 64px);
-  }
   .site-footer__inner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 20px 22px;
+    gap: 8px;
+    padding: 16px 22px;
   }
 }
 

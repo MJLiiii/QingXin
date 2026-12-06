@@ -385,9 +385,10 @@ faint AI disclaimer line (`aiNotice()` in `pages.js`).
   stacks, 1-column grids; 600–809 gets 2-column grids), `(max-width: 389px)` (no «/» pager edges, notes stack,
   创作背景 tab shows 背景 with the full name kept for screen readers) and `(max-width: 359px)` (tighter search
   card, toolbar and tabs; the 试试 hint label is visually hidden). The home hero's `min-height` and, on short
-  viewports, its line size (`(100svh - …) / 2.3`) subtract the header, search card (and tab bar on phones), so
-  both home cards fit the first screen from about 630px (desktop) / 610px (phones) of height; on phones
-  `#page-home` also fills the screen so the footer starts below the fold instead of under the tab bar.
+  viewports, its line size (`(100svh - …) / 2.3`) subtract the header, search card, the footer
+  (`--home-footer-space`; on home the footer's top margin shrinks to 24px) and on phones the tab bar, so both home
+  cards and the footer fit the first screen from about 720px (desktop) / 760px (phones) of height; below that
+  the hero lines shrink first and the page scrolls only when they hit their minimum.
 - **`glass-templates.js` markup is frozen by `tools/tests/glass-templates.test.mjs`** (and the
   `templates.js` helpers by `templates.test.mjs`) — restyle from CSS or add a new builder instead. Decorative
   pseudo-content is written as `content: "x" / ""` so screen readers skip it. Page structure belongs in
