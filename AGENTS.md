@@ -200,6 +200,9 @@ re-copying the upstream folder.
   `(min-width: 1200px)` + resize) and sets `data-pinned` (CSS makes it sticky) only when the whole column fits the
   viewport; a rAF scroll handler keeps an open popover on a pinned term (`repositionGloss()`, closes it if the term
   leaves the viewport) and toggles `.site-header[data-scrolled]`.
+  It also re-measures every glass host (the kit's `glass-measure` event) 120 ms and 480 ms after `<html data-theme>`
+  or the system colour scheme changes: the kit re-snapshots the page only on the frame of the change, while card and
+  button colours are still mid-transition, and would otherwise keep the old theme's picture behind the glass.
 - `pages.js` — data and wiring helpers the renderers share (no page layout): `wirePager()` (page-number
   input + 跳转 button: Enter or click, clamped to range); `wireLiveSearch()` — debounced,
   stale responses ignored, pager hidden while active, query written to `?q=` from the debounce (never per
@@ -311,7 +314,7 @@ faint AI disclaimer line (`aiNotice()` in `pages.js`).
   the node:test suites; `tools/check.mjs` is `npm run check`.
 - **App shell** (`index.html`, the Vite entry): the `<head>` prefs script, `viewport-fit=cover`, the `.ambient`
   backdrop, `<header class="site-header" id="site-header">` (filled by `chrome.tsx`), the six `#page-*`
-  containers, `#boot`, a compact footer card (no nav; credits chinese-poetry and Liquid Glass UI),
+  containers, `#boot`, a compact footer card (no nav; credits chinese-poetry; Liquid Glass UI is credited in README.md),
   `<div id="site-tabbar">` and the module script `/src/main.tsx`. If you edit the stubs, keep `kyne/index.html` and
   `liquidglass/index.html` identical (`shell.test.mjs` asserts they are byte-equal).
 - **Liquid-glass design system** lives in `src/styles/glass.css` `:root` (imported, unlayered, after Tailwind by
@@ -328,7 +331,8 @@ faint AI disclaimer line (`aiNotice()` in `pages.js`).
   kit's CSS frosted look; once ready the kit clears the host's background/border/shadow/backdrop-filter with
   `!important`, so a host's own fill can't be done with `background` (see the 夜读 button's `::after`). The glass
   is tinted with the inherited `--glass-tint` token (Dawn surface / Moon base, so 夜读 recolours it); the amount
-  comes from the components' `tint` props (`FLOAT` in `parts.tsx`, 0.66 in `chrome.tsx`). Tailwind's `dark:`
+  comes from `src/app/glass.ts` (`HEADER`, `FLOAT`, `HERO`, `BUTTON_TINT`: tint, frost and extra refraction/dispersion
+  `optics`, kept light enough that the page reads through while labels stay legible). Tailwind's `dark:`
   variant is redefined in `index.css` to follow 夜读 (`data-theme="dark"`, or system dark without
   `data-theme="light"`). `.gloss-pop` stays a CSS blur. They never stack by construction (z-index: header/tab bar
   30, tabs/pager/search 20, popover 40). `prefers-reduced-transparency` and `forced-colors` hide the WebGL canvases

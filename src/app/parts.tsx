@@ -12,10 +12,9 @@ import { writePrefs } from '../lib/reader.js'
 import { navHref } from '../lib/templates.js'
 import { hrefFor } from '../lib/utils.js'
 import { FirstIcon, LastIcon, NextIcon, PrevIcon, SearchIcon } from './icons'
+import { FLOAT, HERO } from './glass'
 import { html } from './mount'
 
-/** 悬浮在内容卡片上的玻璃：比页眉略透，磨砂轻一些。 */
-const FLOAT = { tint: 0.74, blur: 5 }
 
 // ---------- 阅读工具栏 ----------
 
@@ -119,7 +118,7 @@ export function PoemTabs({ sections, initial }: { sections: Section[]; initial: 
 
   return (
     <div className="tab-group" ref={groupRef}>
-      <GlassCard className="tabs rounded-full" tint={FLOAT.tint} blur={FLOAT.blur}>
+      <GlassCard className="tabs rounded-full" {...FLOAT}>
         <div className="tabs__list" role="tablist" aria-label="注解" ref={listRef} onKeyDown={onKeyDown}>
           <GlassLens value={selected} />
           {sections.map((s) => {
@@ -180,7 +179,7 @@ function PagerLink({ route, target, on, edge, label, children }: {
 /** 保留 pages.js wirePager 依赖的 #pager / #pager-input[data-route][max] / #pager-go；搜索时 wireLiveSearch 设 #pager.hidden。 */
 export function Pager({ route, page, pages }: { route: string; page: number; pages: number }) {
   return (
-    <GlassCard role="navigation" aria-label="分页" id="pager" className="pager rounded-full" tint={FLOAT.tint} blur={FLOAT.blur}>
+    <GlassCard role="navigation" aria-label="分页" id="pager" className="pager rounded-full" {...FLOAT}>
       <PagerLink route={route} target={0} on={page > 0} edge label="第一页"><FirstIcon /></PagerLink>
       <PagerLink route={route} target={page - 1} on={page > 0} label="上一页"><PrevIcon /></PagerLink>
       <span className="pager__jump">
@@ -213,7 +212,7 @@ export function SearchBox({ id = 'search-input', placeholder = '搜索标题、�
   const statusId = id + '-status'
   return (
     <>
-      <GlassCard role="search" aria-label={aria} className="search rounded-full" tint={FLOAT.tint} blur={FLOAT.blur}>
+      <GlassCard role="search" aria-label={aria} className="search rounded-full" {...FLOAT}>
         <input
           className="search__input"
           id={id}
@@ -254,8 +253,7 @@ export function HeroCard({ hero }: { hero: Hero }) {
   return (
     <GlassCard
       className="gcard hero-card rounded-[var(--r-xl)]"
-      tint={0.62}
-      blur={6}
+      {...HERO}
       role="article"
       aria-labelledby="home-hero-title"
     >

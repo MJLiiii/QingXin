@@ -1,6 +1,7 @@
 /* 玻璃界面的交互：首页搜索、钉住的阅读栏（及其注释浮层）、页眉滚动态，以及分段标签记在历史项上的选择。
    分段标签本身（选中、键盘、「查看全部注释」）在 React 组件 src/app/parts.tsx PoemTabs 里。
-   与 router.js 的委托点击并存：这里只认 form[data-find]，router 不处理它。 */
+   与 router.js 的委托点击并存：这里只认 form[data-find]，router 不处理它。
+   另有夜读切换后的玻璃重拍（refreshGlassSoon），见下。 */
 import { go } from './router.js';
 import { closeGloss, repositionGloss } from './reader.js';
 
@@ -12,6 +13,23 @@ var observer = null;
 var pins = new Map(); // 页面 id → 可钉住的栏（[data-pin]）
 var composing = false;
 var ticking = false;
+var glassTimers = [];
+
+// 夜读切换（<html data-theme> 或系统深浅色）后，Liquid Glass 只在变化当帧重拍一次玻璃背后的页面；
+// 那一帧里卡片、按钮的颜色还在过渡（--dur 0.4s），拍下的是半途的旧色，之后页面不动它就一直沿用。
+// 所以等过渡走完再让每块玻璃重新测量一次（组件认的 glass-measure 事件，会重读颜色、重拍背景）。
+var GLASS_SETTLE_MS = [120, 480];
+
+function remeasureGlass() {
+  document.querySelectorAll('[data-glass-host]').forEach(function (host) {
+    host.dispatchEvent(new Event('glass-measure'));
+  });
+}
+
+function refreshGlassSoon() {
+  glassTimers.forEach(clearTimeout);
+  glassTimers = GLASS_SETTLE_MS.map(function (ms) { return setTimeout(remeasureGlass, ms); });
+}
 
 // 把当前选的栏记在本历史项上：前进 / 后退重建这首诗时仍打开同一栏（router 的 state.qx 等字段原样保留）。
 export function rememberTab(key) {
@@ -106,6 +124,14 @@ export function initGlassUI() {
   if (window.matchMedia) {
     media = window.matchMedia(PIN_QUERY);
     if (media.addEventListener) media.addEventListener('change', updatePins);
+    var scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    if (scheme.addEventListener) scheme.addEventListener('change', refreshGlassSoon);
+  }
+  if ('MutationObserver' in window) {
+    new MutationObserver(refreshGlassSoon).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
   }
   if ('ResizeObserver' in window) {
     observer = new ResizeObserver(updatePins);

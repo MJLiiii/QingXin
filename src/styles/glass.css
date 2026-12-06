@@ -2217,12 +2217,6 @@ body {
   font-weight: 500;
 }
 
-.site-footer__link {
-  color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
-
 
 /* ---------- 兜底：不支持 backdrop-filter / 降低透明度 / 强制配色 ---------- */
 

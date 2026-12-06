@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client'
 
 import { GlassButton, GlassCard } from '@/components/liquid-glass'
 
+import { BUTTON_TINT, HEADER } from './glass'
 import { BookIcon, HomeIcon, InfoIcon, PoetIcon, ThemeIcon } from './icons'
 
 const NAV = [
@@ -19,12 +20,12 @@ const NAV = [
 function Header() {
   return (
     <>
-      <GlassButton asChild size="lg" tint={0.66}>
+      <GlassButton asChild size="lg" tint={BUTTON_TINT}>
         <a className="capsule brand" href="#/home" data-nav="home" aria-label="情心 · 返回首页">
           <span className="brand__name">情心</span>
         </a>
       </GlassButton>
-      <GlassCard role="navigation" aria-label="主导航" className="capsule site-nav rounded-full" tint={0.66} blur={4}>
+      <GlassCard role="navigation" aria-label="主导航" className="capsule site-nav rounded-full" {...HEADER}>
         {NAV.map(({ nav, label }) => (
           <a key={nav} className="site-nav__link" href={`#/${nav}`} data-nav={nav}>
             {label}
@@ -33,7 +34,7 @@ function Header() {
       </GlassCard>
       <GlassButton
         size="lg"
-        tint={0.66}
+        tint={BUTTON_TINT}
         className="capsule theme-btn"
         data-action="theme"
         title="日落后自动夜读、日出后恢复；手动切换保持到下一次日出或日落"
@@ -48,7 +49,7 @@ function Header() {
 
 function TabBar() {
   return (
-    <GlassCard role="navigation" aria-label="底部导航" className="tabbar rounded-full" tint={0.66} blur={4}>
+    <GlassCard role="navigation" aria-label="底部导航" className="tabbar rounded-full" {...HEADER}>
       {NAV.map(({ nav, label, Icon }) => (
         <a key={nav} className="site-nav__link tabbar__item" href={`#/${nav}`} data-nav={nav}>
           <Icon />
