@@ -74,10 +74,18 @@ function dismissGloss() {
 
 function updatePin(el) {
   var on = false;
+  var top = '';
   if (media && media.matches && el.isConnected && el.offsetHeight > 0) {
-    var top = parseFloat(window.getComputedStyle(el).top) || 0;
-    on = el.offsetHeight + top + PIN_SLACK <= window.innerHeight;
+    on = true;
+    // 比视口高的栏也钉住，但按底边：先随页面滚，滚到栏底露出（留 PIN_SLACK）后停住，
+    // 右栏继续滚时左栏的原文一直在眼前。top 先清掉再读，读到的才是 CSS 的 --sticky-top。
+    el.style.removeProperty('top');
+    var stickyTop = parseFloat(window.getComputedStyle(el).top) || 0;
+    var room = window.innerHeight - PIN_SLACK - el.offsetHeight;
+    if (room < stickyTop) top = Math.round(room) + 'px';
   }
+  if (top) el.style.top = top;
+  else el.style.removeProperty('top');
   if (on !== el.hasAttribute('data-pinned')) {
     dismissGloss();
     el.toggleAttribute('data-pinned', on);
@@ -88,7 +96,7 @@ function updatePins() {
   pins.forEach(updatePin);
 }
 
-// 诗文 / 作者页左栏：宽屏且整栏放得进视口时才钉住（sticky），否则随页面滚动。
+// 诗文 / 作者页左栏：宽屏时钉住（sticky）。放得进视口的栏钉在页眉下；更高的栏钉住底边（见 updatePin）。
 // 页面重渲染后调用；字号、竖排、窗口变化时由 ResizeObserver / resize 重新判断。
 export function initPin(host) {
   var old = pins.get(host.id);
