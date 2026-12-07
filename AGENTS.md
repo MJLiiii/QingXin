@@ -197,8 +197,10 @@ re-copying the upstream folder.
   one of the two is displayed at any width).
 - `glass-ui.js` — delegated, React-independent behaviour: the home search submit (ignores the IME-confirm Enter),
   `rememberTab()`, and pinning — `initPin(host)` watches the page's `[data-pin]` column (ResizeObserver +
-  `(min-width: 1200px)` + resize) and sets `data-pinned` (CSS makes it sticky) only when the whole column fits the
-  viewport; a rAF scroll handler keeps an open popover on a pinned term (`repositionGloss()`, closes it if the term
+  `(min-width: 1200px)` + resize) and sets `data-pinned` (CSS makes it sticky) on wide screens; a column that
+  fits the viewport sticks under the header (`--sticky-top`), a taller one gets an inline negative `top` so it
+  scrolls until its bottom is in view (16 px above the viewport's bottom) and then sticks there, keeping the 原文
+  on screen while the right column scrolls; a rAF scroll handler keeps an open popover on a pinned term (`repositionGloss()`, closes it if the term
   leaves the viewport) and toggles `.site-header[data-scrolled]`.
   It also re-measures every glass host (the kit's `glass-measure` event) 120 ms and 480 ms after `<html data-theme>`
   or the system colour scheme changes: the kit re-snapshots the page only on the frame of the change, while card and

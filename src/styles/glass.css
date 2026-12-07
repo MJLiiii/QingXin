@@ -1462,7 +1462,7 @@ body:has(#page-home.is-active) .site-footer { margin-top: 24px; }
   gap: 16px;
 }
 
-/* 可钉住的栏：glass-ui.js 判断整栏放得进视口时加 data-pinned（top 在此常设，供它读取） */
+/* 可钉住的栏：宽屏时 glass-ui.js 加 data-pinned（top 在此常设，供它读取；比视口高的栏由它写行内 top，按底边钉住） */
 [data-pin] { top: var(--sticky-top); }
 [data-pinned] { position: sticky; }
 
